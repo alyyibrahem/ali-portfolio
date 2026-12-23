@@ -127,8 +127,6 @@ body[data-theme="dark"] .brand{color:#E9A279}
   .corner--br{top:clamp(84px,13vh,110px);bottom:auto;max-width:min(52vw,240px);gap:9px}
   .corner--br .note{font-size:11.5px;line-height:1.5}
   .corner--tl{max-width:min(40vw,180px)}
-  .thumb{width:34px;height:50px}
-  .strip{gap:7px;left:50%;transform:translateX(-50%);bottom:12px}
 }
 .kicker{
   display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.72;
@@ -230,4 +228,10 @@ body.menu-open .brand{color:#E9A279}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .word,.ghost,.float,.contact-card{transform:none !important}
+}
+
+/* ---------- mobile strip (after base rules so it wins) ---------- */
+@media (max-width:819px){
+  .strip{gap:7px;left:50%;transform:translateX(-50%);bottom:14px;max-width:92vw}
+  .thumb{width:34px;height:50px}
 }

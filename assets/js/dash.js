@@ -66,10 +66,15 @@
   });
 
   /* ---------- render ---------- */
+  function abs(u) {
+    if (!u) return '';
+    return /^(https?:|\/|data:|blob:)/.test(u) ? u : '/' + u;
+  }
+
   function imgOr(sel, url, label) {
     var el = $(sel);
     if (!el) return;
-    el.style.backgroundImage = url ? 'url("' + url + '")' : '';
+    el.style.backgroundImage = url ? 'url("' + abs(url) + '")' : '';
     el.textContent = url ? '' : (label || 'مفيش صورة');
   }
 
@@ -89,7 +94,7 @@
       var row = document.createElement('div');
       row.className = 'work-item';
       var img = document.createElement('img');
-      img.src = w.src; img.alt = '';
+      img.src = abs(w.src); img.alt = '';
       var mid = document.createElement('div');
       mid.className = 'wi-t';
       var inp = document.createElement('input');
@@ -145,7 +150,7 @@
       box.appendChild(f);
     } else {
       var el = document.createElement('video');
-      el.src = v; el.controls = true; el.muted = true; el.playsInline = true;
+      el.src = abs(v); el.controls = true; el.muted = true; el.playsInline = true;
       box.appendChild(el);
     }
   }
@@ -201,7 +206,7 @@
         row.className = 'media';
         var prev = document.createElement('div');
         prev.className = 'thumb-lg wide';
-        prev.style.backgroundImage = s.image ? 'url("' + s.image + '")' : '';
+        prev.style.backgroundImage = s.image ? 'url("' + abs(s.image) + '")' : '';
         var lab = document.createElement('label');
         lab.className = 'btn btn--ghost file';
         lab.innerHTML = '<span>تغيير صورة السيكشن</span><input type="file" accept="image/*" hidden>';
@@ -210,7 +215,7 @@
           toast('بيرفع…');
           upload(f).then(function (d) {
             s.image = d.url;
-            prev.style.backgroundImage = 'url("' + d.url + '")';
+            prev.style.backgroundImage = 'url("' + abs(d.url) + '")';
             toast('اترفعت ✓');
           }).catch(function () { toast('الرفع فشل', true); });
         });
