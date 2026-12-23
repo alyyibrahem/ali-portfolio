@@ -45,6 +45,50 @@
 
   /* Files under 18MB go in one request. Bigger videos are sliced into chunks
      and posted one by one, because a single KV value cannot hold them. */
+  /* Pull a frame out of the chosen video in the browser, so every uploaded
+     video gets a real poster instead of a blank box. */
+  function posterFromVideo(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var vid = document.createElement('video');
+      var settled = false;
+      var timer = setTimeout(function () { finish(null); }, 15000);
+
+      function finish(out) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        resolve(out || null);
+      }
+
+      function grab() {
+        try {
+          var w = 540;
+          var h = Math.round((w * (vid.videoHeight || 16)) / (vid.videoWidth || 9)) || 960;
+          var c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(vid, 0, 0, w, h);
+          c.toBlob(function (b) { finish(b); }, 'image/jpeg', 0.85);
+        } catch (e) { finish(null); }
+      }
+
+      vid.preload = 'auto';
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.setAttribute('playsinline', '');
+      vid.addEventListener('loadeddata', function () {
+        var at = Math.min(1.5, (vid.duration || 3) / 2);
+        try { vid.currentTime = at; } catch (e) { grab(); }
+        if (at <= 0) grab();
+      });
+      vid.addEventListener('seeked', grab);
+      vid.addEventListener('error', function () { finish(null); });
+      vid.src = url;
+    });
+  }
+
   function upload(file, onPct) {
     var report = typeof onPct === 'function' ? onPct : function () {};
     var type = file.type || '';
@@ -226,6 +270,11 @@
         thumb.alt = '';
         thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
         prev.appendChild(thumb);
+      } else if (v.poster) {
+        var pi = document.createElement('img');
+        pi.alt = '';
+        pi.src = abs(v.poster);
+        prev.appendChild(pi);
       } else if (v.src) {
         var el = document.createElement('video');
         el.src = abs(v.src); el.muted = true; el.playsInline = true; el.controls = true;
@@ -247,7 +296,12 @@
       u.type = 'url'; u.dir = 'ltr';
       u.value = /^https?:/.test(v.src || '') ? v.src : '';
       u.placeholder = 'https://www.youtube.com/shorts/…';
-      u.addEventListener('change', function () { v.src = u.value.trim(); renderVideos(); });
+      u.addEventListener('change', function () {
+        var next = u.value.trim();
+        if (next !== v.src && !/^\/api\/media\//.test(next)) v.poster = '';
+        v.src = next;
+        renderVideos();
+      });
 
       var acts = document.createElement('div');
       acts.className = 'wi-actions';
@@ -278,17 +332,27 @@
       up.className = 'btn btn--ghost file sm';
       up.innerHTML = '<span>رفع فيديو من الجهاز</span><input type="file" accept="video/*" hidden>';
       up.querySelector('input').addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0];
-        e.target.value = '';
+        var input = e.target;
+        var f = input.files && input.files[0];
         if (!f) return;
+        var reset = function () { try { input.value = ''; } catch (err) {} };
         toast('بيرفع ' + humanSize(f.size) + '…');
         upload(f, function (p) { if (p < 100) toast('بيرفع… ' + p + '%'); })
           .then(function (d) {
             v.src = d.url;
             renderVideos();
-            toast('اترفع ✓ — اضغط حفظ التغييرات');
+            toast('اترفع ✓ — بجهّز صورة الغلاف…');
+            return posterFromVideo(f).then(function (blob) {
+              if (!blob) { toast('اترفع ✓ — اضغط حفظ التغييرات'); return; }
+              var pf = new File([blob], 'poster.jpg', { type: 'image/jpeg' });
+              return upload(pf).then(function (p) {
+                v.poster = p.url;
+                renderVideos();
+                toast('اترفع ✓ — اضغط حفظ التغييرات');
+              }).catch(function () { toast('اترفع ✓ — اضغط حفظ التغييرات'); });
+            });
           })
-          .catch(function (err) { toast('الرفع فشل: ' + errMsg(err), true); });
+          .then(reset, function (err) { reset(); toast('الرفع فشل: ' + errMsg(err), true); });
       });
 
       body.appendChild(t);

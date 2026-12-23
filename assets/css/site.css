@@ -225,6 +225,7 @@ body.scrolled .top::after{opacity:1}
   transition:opacity .45s var(--ease-out),transform .45s var(--ease-out);
 }
 .reel-meta i{font-style:normal;color:var(--teal)}
+.reel-meta b.ar{letter-spacing:0;font-size:11px;font-weight:500}
 .reel-card .reel-meta{opacity:.72;transform:none}
 .reel-card:hover .reel-meta,.reel-card:focus-visible .reel-meta{opacity:1;transform:none}
 @media (max-width:819px){
@@ -381,6 +382,21 @@ body.menu-open{overflow:hidden}
   .scene--ai .float img{max-height:min(38svh,310px);max-width:min(36vw,520px)}
   .reel{margin-bottom:12svh;gap:clamp(16px,2vw,28px)}
   .reel-frame{height:min(46svh,400px)}
+  /* four or more cards: a centred row would run under the section copy,
+     so the row moves into the content band and tightens instead */
+  .reel:has(.reel-card:nth-child(4)){
+    justify-content:flex-start;
+    margin-left:var(--pad);margin-right:auto;padding:0;
+    max-width:calc(100% - (2 * var(--pad)) - clamp(220px,24vw,320px));
+    overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;
+  }
+  .reel:has(.reel-card:nth-child(4))::-webkit-scrollbar{display:none}
+  .reel:has(.reel-card:nth-child(4)) .reel-frame{
+    height:min(46svh,400px,calc((100vw - (2 * var(--pad)) - clamp(220px,24vw,320px) - (3 * clamp(16px,2vw,28px))) / 4 * 16 / 9));
+  }
+  .reel:has(.reel-card:nth-child(5)) .reel-frame{
+    height:min(46svh,400px,calc((100vw - (2 * var(--pad)) - clamp(220px,24vw,320px) - (4 * clamp(16px,2vw,28px))) / 5 * 16 / 9));
+  }
   .contact-card{margin-bottom:13svh}
   .strip{bottom:clamp(16px,2.8vh,26px)}
   .thumb{width:36px;height:52px}

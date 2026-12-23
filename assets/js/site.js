@@ -139,6 +139,7 @@
     }
     var v = document.createElement('video');
     v.src = src;
+    if (opts.poster) v.poster = opts.poster;
     v.autoplay = true; v.loop = true; v.playsInline = true;
     v.setAttribute('playsinline', '');
     if (opts.muted) { v.muted = true; v.setAttribute('muted', ''); }
@@ -165,7 +166,14 @@
       fr.className = 'reel-frame';
       var id = youtubeId(src);
       if (id) fr.appendChild(poster(id));
-      else fr.appendChild(media(src, { muted: true, title: videoTitle(v, i) }));
+      else if (v && v.poster) {
+        var ph = document.createElement('img');
+        ph.className = 'reel-poster';
+        ph.alt = '';
+        ph.loading = 'lazy';
+        ph.src = v.poster;
+        fr.appendChild(ph);
+      } else fr.appendChild(media(src, { muted: true, title: videoTitle(v, i) }));
       var play = document.createElement('span');
       play.className = 'reel-play';
       play.setAttribute('aria-hidden', 'true');
@@ -177,19 +185,28 @@
       n.textContent = String(i + 1).padStart(2, '0');
       var t = document.createElement('b');
       t.textContent = videoTitle(v, i);
+      if (/[\u0600-\u06FF]/.test(t.textContent)) t.className = 'ar';
       meta.appendChild(n); meta.appendChild(t);
       b.appendChild(fr); b.appendChild(meta);
-      b.addEventListener('click', function () { openLightbox(src, videoTitle(v, i)); });
+      b.addEventListener('click', function () { openLightbox(src, videoTitle(v, i), v && v.poster); });
       reel.appendChild(b);
     });
   }
 
   /* ---------- lightbox ---------- */
   var lb = $('[data-lightbox]'), lbFrame = $('[data-lb-frame]');
-  function openLightbox(src, title) {
+  function openLightbox(src, title, poster) {
     if (!lb || !lbFrame) return;
     lbFrame.innerHTML = '';
-    lbFrame.appendChild(media(src, { muted: false, title: title }));
+    lbFrame.appendChild(media(src, { muted: false, title: title, poster: poster }));
+    var vid = lbFrame.querySelector('video');
+    if (vid) {
+      vid.muted = false;
+      try {
+        var pr = vid.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
     lb.classList.add('is-open');
     document.body.classList.add('lb-open');
     var close = $('[data-lb-close]');
