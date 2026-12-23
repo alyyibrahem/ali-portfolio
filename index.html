@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ali Ibrahem — AI Art &amp; Visual Direction</title>
 <meta name="description" content="Ali Ibrahem — AI art, motion and visual direction from Egypt.">
-<meta name="theme-color" content="#EFE7D8">
+<meta name="theme-color" content="#040B11">
 <meta property="og:title" content="Ali Ibrahem — AI Art &amp; Visual Direction">
 <meta property="og:description" content="AI art, motion and visual direction from Egypt.">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body data-theme="light">
+<body data-theme="dark">
 <div class="grain" aria-hidden="true"></div>
 
 <header class="top" id="top">
@@ -49,7 +49,7 @@
 
 <main>
   <!-- 01 WORK -->
-  <section class="scene scene--work" id="work" data-theme="light" style="--fit:27">
+  <section class="scene scene--work" id="work" data-theme="dark" style="--fit:27">
     <div class="words" aria-hidden="true">
       <span class="ghost ghost-a">WORK</span>
       <span class="ghost ghost-b">WORK</span>
@@ -73,7 +73,7 @@
   </section>
 
   <!-- 02 AI -->
-  <section class="scene scene--ai" id="ai" data-theme="light" style="--fit:46">
+  <section class="scene scene--ai" id="ai" data-theme="dark" style="--fit:46">
     <div class="words" aria-hidden="true">
       <span class="ghost ghost-a">AI</span>
       <span class="ghost ghost-b">AI</span>
@@ -103,10 +103,7 @@
     </div>
     <h2 class="word" data-word>MOTION<span class="dot">.</span></h2>
 
-    <figure class="float float--video" data-float>
-      <div class="frame" data-video-frame></div>
-      <span class="floor" aria-hidden="true"></span>
-    </figure>
+    <div class="reel" data-reel aria-label="Motion reel"></div>
 
     <div class="corner corner--tl">
       <span class="kicker" data-kicker>Motion · 03</span>
@@ -146,8 +143,18 @@
     <div class="corner corner--br">
       <p class="note" data-text>Open for commissions, collaborations and direction work.</p>
     </div>
+
+    <div class="foot">
+      <span>© <span data-year>2026</span> <span data-name>Ali Ibrahem</span></span>
+      <span><a data-instagram href="https://instagram.com/3liai_" target="_blank" rel="noopener">Instagram</a> · <a data-youtube href="https://www.youtube.com/@qahewgy" target="_blank" rel="noopener">YouTube</a></span>
+    </div>
   </section>
 </main>
+
+<div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Video">
+  <button class="lb-close" type="button" data-lb-close aria-label="Close">✕</button>
+  <div class="lb-frame" data-lb-frame></div>
+</div>
 
 <script src="assets/js/site.js" defer></script>
 </body>

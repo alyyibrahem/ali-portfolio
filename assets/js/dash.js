@@ -135,25 +135,111 @@
     return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url) ? url : '');
   }
 
-  function renderVideo() {
-    var v = (content.sections.motion && content.sections.motion.video) || '';
-    $('#videoUrl').value = /^https?:/.test(v) ? v : '';
-    var box = $('#videoPrev');
+  function renderVideos() {
+    var box = $('#videoList');
+    if (!box) return;
     box.innerHTML = '';
-    if (!v) { box.innerHTML = '<span style="color:#fff;font-size:12px;opacity:.6">مفيش فيديو</span>'; return; }
-    var id = youtubeId(v);
-    if (id) {
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture';
-      f.setAttribute('allowfullscreen', '');
-      box.appendChild(f);
-    } else {
-      var el = document.createElement('video');
-      el.src = abs(v); el.controls = true; el.muted = true; el.playsInline = true;
-      box.appendChild(el);
+    var m = content.sections.motion;
+    if (!Array.isArray(m.videos)) m.videos = [];
+    if (!m.videos.length && m.video) m.videos = [{ src: m.video, title: '' }];
+    var list = m.videos;
+    list.forEach(function (v, i) {
+      if (typeof v === 'string') list[i] = v = { src: v, title: '' };
+    });
+    if (!list.length) {
+      box.innerHTML = '<p class="hint">مفيش فيديوهات لسه. اضغط «إضافة فيديو».</p>';
+      return;
     }
+    list.forEach(function (v, i) {
+      var row = document.createElement('div');
+      row.className = 'vitem';
+
+      var prev = document.createElement('div');
+      prev.className = 'vthumb';
+      var id = youtubeId(v.src);
+      if (id) {
+        var thumb = document.createElement('img');
+        thumb.alt = '';
+        thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+        prev.appendChild(thumb);
+      } else if (v.src) {
+        var el = document.createElement('video');
+        el.src = abs(v.src); el.muted = true; el.playsInline = true; el.controls = true;
+        prev.appendChild(el);
+      } else {
+        var ph = document.createElement('span');
+        ph.textContent = '—';
+        prev.appendChild(ph);
+      }
+
+      var body = document.createElement('div');
+      body.className = 'vbody';
+
+      var t = document.createElement('input');
+      t.type = 'text'; t.value = v.title || ''; t.placeholder = 'اسم الفيديو (اختياري)';
+      t.addEventListener('input', function () { v.title = t.value; });
+
+      var u = document.createElement('input');
+      u.type = 'url'; u.dir = 'ltr';
+      u.value = /^https?:/.test(v.src || '') ? v.src : '';
+      u.placeholder = 'https://www.youtube.com/shorts/…';
+      u.addEventListener('change', function () { v.src = u.value.trim(); renderVideos(); });
+
+      var acts = document.createElement('div');
+      acts.className = 'wi-actions';
+      acts.innerHTML =
+        '<button class="icon-btn" type="button" data-up aria-label="فوق">↑</button>' +
+        '<button class="icon-btn" type="button" data-down aria-label="تحت">↓</button>' +
+        '<button class="icon-btn del" type="button" data-del aria-label="حذف">✕</button>';
+      acts.querySelector('[data-up]').addEventListener('click', function () {
+        if (i === 0) return;
+        list.splice(i - 1, 0, list.splice(i, 1)[0]);
+        renderVideos();
+      });
+      acts.querySelector('[data-down]').addEventListener('click', function () {
+        if (i === list.length - 1) return;
+        list.splice(i + 1, 0, list.splice(i, 1)[0]);
+        renderVideos();
+      });
+      acts.querySelector('[data-del]').addEventListener('click', function () {
+        var removed = list.splice(i, 1)[0];
+        renderVideos();
+        var src = removed && (typeof removed === 'string' ? removed : removed.src);
+        if (src && /^\/api\/media\//.test(src)) {
+          fetch(src, { method: 'DELETE', credentials: 'same-origin' }).catch(function () {});
+        }
+      });
+
+      var up = document.createElement('label');
+      up.className = 'btn btn--ghost file sm';
+      up.innerHTML = '<span>رفع MP4</span><input type="file" accept="video/mp4,video/webm" hidden>';
+      up.querySelector('input').addEventListener('change', function (e) {
+        var f = e.target.files[0]; if (!f) return;
+        toast('بيرفع…');
+        upload(f).then(function (d) {
+          v.src = d.url;
+          renderVideos();
+          toast('اترفع ✓');
+        }).catch(function (err) { toast('الرفع فشل: ' + (err.message || ''), true); });
+      });
+
+      body.appendChild(t);
+      body.appendChild(u);
+      body.appendChild(acts);
+      body.appendChild(up);
+      row.appendChild(prev);
+      row.appendChild(body);
+      box.appendChild(row);
+    });
   }
+
+  var addVideoBtn = $('#videoAdd');
+  if (addVideoBtn) addVideoBtn.addEventListener('click', function () {
+    var m = content.sections.motion;
+    if (!Array.isArray(m.videos)) m.videos = [];
+    m.videos.push({ src: '', title: '' });
+    renderVideos();
+  });
 
   function renderTexts() {
     $('#tName').value = content.site.name || '';
@@ -227,7 +313,7 @@
   }
 
   function renderAll() {
-    renderProfile(); renderWork(); renderVideo(); renderTexts(); renderSections();
+    renderProfile(); renderWork(); renderVideos(); renderTexts(); renderSections();
   }
 
   /* ---------- uploads ---------- */
@@ -268,23 +354,6 @@
     chain.then(function () {
       renderWork();
       toast('اترفعت ✓ — متنساش تضغط حفظ');
-    }).catch(function () { toast('الرفع فشل', true); });
-    e.target.value = '';
-  });
-
-  $('#videoUrl').addEventListener('input', function () {
-    content.sections.motion.video = $('#videoUrl').value.trim();
-    renderVideo();
-  });
-
-  $('[data-video-upload]').addEventListener('change', function (e) {
-    var f = e.target.files[0]; if (!f) return;
-    if (f.size > 24 * 1024 * 1024) { toast('الملف كبير — أقصى ٢٤ ميجا', true); return; }
-    toast('بيرفع الفيديو…');
-    upload(f).then(function (d) {
-      content.sections.motion.video = d.url;
-      renderVideo();
-      toast('اترفع ✓ — متنساش تضغط حفظ');
     }).catch(function () { toast('الرفع فشل', true); });
     e.target.value = '';
   });

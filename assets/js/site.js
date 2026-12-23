@@ -2,7 +2,7 @@
   'use strict';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var scenes = [].slice.call(document.querySelectorAll('.scene'));
-  var state = { work: [], active: 0 };
+  var state = { work: [], active: 0, videos: [], reelBuilt: false };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -23,26 +23,41 @@
   }
   function fitAll() { scenes.forEach(fitScene); }
 
-  /* ---------- parallax ---------- */
-  var ticking = false;
-  function frame() {
-    ticking = false;
+  /* ---------- parallax: eased, one loop, one write per frame ---------- */
+  var cur = scenes.map(function () { return 0; });
+  var target = scenes.map(function () { return 0; });
+  var running = false;
+
+  function measure() {
     var vh = window.innerHeight;
-    scenes.forEach(function (s) {
+    scenes.forEach(function (s, i) {
       var r = s.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > vh + 80) return;
       var p = (vh / 2 - (r.top + r.height / 2)) / vh;
-      p = Math.max(-1, Math.min(1, p));
-      s.style.setProperty('--p', p.toFixed(3));
+      target[i] = Math.max(-1, Math.min(1, p));
     });
-    var mid = vh * 0.5, current = null;
-    scenes.forEach(function (s) {
-      var r = s.getBoundingClientRect();
-      if (r.top <= mid && r.bottom >= mid) current = s;
-    });
-    if (current) document.body.setAttribute('data-theme', current.getAttribute('data-theme') || 'light');
   }
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+
+  function loop() {
+    var moving = false;
+    scenes.forEach(function (s, i) {
+      var t = target[i];
+      var c = cur[i];
+      if (Math.abs(t - c) > 0.0005) {
+        c += (t - c) * (reduce ? 1 : 0.14);
+        cur[i] = c;
+        s.style.setProperty('--p', c.toFixed(4));
+        moving = true;
+      }
+    });
+    if (moving) requestAnimationFrame(loop);
+    else running = false;
+  }
+
+  function onScroll() {
+    measure();
+    document.body.classList.toggle('scrolled', window.scrollY > 24);
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  }
 
   /* ---------- work strip ---------- */
   function setActive(i, instant) {
@@ -53,9 +68,9 @@
     if (img) {
       if (instant) { img.src = item.src; }
       else {
-        img.style.transition = 'opacity .25s ease';
+        img.style.transition = 'opacity .3s cubic-bezier(.22,.61,.36,1)';
         img.style.opacity = '0';
-        setTimeout(function () { img.src = item.src; img.alt = item.alt || ''; img.style.opacity = '1'; }, 180);
+        setTimeout(function () { img.src = item.src; img.alt = item.alt || ''; img.style.opacity = '1'; }, 200);
       }
     }
     $$('.thumb').forEach(function (b, n) { b.classList.toggle('is-active', n === state.active); });
@@ -79,33 +94,118 @@
     setActive(0, true);
   }
 
-  /* ---------- video ---------- */
+  /* ---------- video helpers ---------- */
   function youtubeId(url) {
     if (!url) return '';
-    var m = String(url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+    var m = String(url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{6,})/);
     return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url) ? url : '');
   }
-  function buildVideo(src) {
-    var box = $('[data-video-frame]');
-    if (!box) return;
-    box.innerHTML = '';
-    if (!src) return;
+  function videoSrc(v) {
+    if (!v) return '';
+    return typeof v === 'string' ? v : (v.src || '');
+  }
+  function videoTitle(v, i) {
+    if (v && typeof v === 'object' && v.title) return v.title;
+    return 'Reel ' + String(i + 1).padStart(2, '0');
+  }
+
+  function poster(id) {
+    var img = document.createElement('img');
+    img.className = 'reel-poster';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+    img.addEventListener('error', function () {
+      if (img.dataset.fb) return;
+      img.dataset.fb = '1';
+      img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    });
+    return img;
+  }
+
+  function media(src, opts) {
+    opts = opts || {};
     var id = youtubeId(src);
     if (id) {
       var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id +
-        '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3';
-      f.title = 'Motion reel';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture';
+      var q = '?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=' + id;
+      if (opts.muted) q += '&mute=1&controls=0&iv_load_policy=3&disablekb=1';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + q;
+      f.title = opts.title || 'Motion';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.setAttribute('allowfullscreen', '');
-      f.loading = 'lazy';
-      box.appendChild(f);
-    } else {
-      var v = document.createElement('video');
-      v.src = src; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      box.appendChild(v);
+      f.setAttribute('tabindex', '-1');
+      return f;
     }
+    var v = document.createElement('video');
+    v.src = src;
+    v.autoplay = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    if (opts.muted) { v.muted = true; v.setAttribute('muted', ''); }
+    else { v.controls = true; }
+    return v;
+  }
+
+  /* ---------- motion reel ---------- */
+  function buildReel() {
+    if (state.reelBuilt) return;
+    var reel = $('[data-reel]');
+    if (!reel) return;
+    var list = state.videos.filter(function (v) { return videoSrc(v); });
+    if (!list.length) return;
+    state.reelBuilt = true;
+    reel.innerHTML = '';
+    list.forEach(function (v, i) {
+      var src = videoSrc(v);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'reel-card';
+      b.setAttribute('aria-label', 'Play ' + videoTitle(v, i));
+      var fr = document.createElement('span');
+      fr.className = 'reel-frame';
+      var id = youtubeId(src);
+      if (id) fr.appendChild(poster(id));
+      else fr.appendChild(media(src, { muted: true, title: videoTitle(v, i) }));
+      var play = document.createElement('span');
+      play.className = 'reel-play';
+      play.setAttribute('aria-hidden', 'true');
+      play.textContent = '▶';
+      fr.appendChild(play);
+      var meta = document.createElement('span');
+      meta.className = 'reel-meta';
+      var n = document.createElement('i');
+      n.textContent = String(i + 1).padStart(2, '0');
+      var t = document.createElement('b');
+      t.textContent = videoTitle(v, i);
+      meta.appendChild(n); meta.appendChild(t);
+      b.appendChild(fr); b.appendChild(meta);
+      b.addEventListener('click', function () { openLightbox(src, videoTitle(v, i)); });
+      reel.appendChild(b);
+    });
+  }
+
+  /* ---------- lightbox ---------- */
+  var lb = $('[data-lightbox]'), lbFrame = $('[data-lb-frame]');
+  function openLightbox(src, title) {
+    if (!lb || !lbFrame) return;
+    lbFrame.innerHTML = '';
+    lbFrame.appendChild(media(src, { muted: false, title: title }));
+    lb.classList.add('is-open');
+    document.body.classList.add('lb-open');
+    var close = $('[data-lb-close]');
+    if (close) close.focus();
+  }
+  function closeLightbox() {
+    if (!lb || !lb.classList.contains('is-open')) return;
+    lb.classList.remove('is-open');
+    document.body.classList.remove('lb-open');
+    setTimeout(function () { lbFrame.innerHTML = ''; }, 120);
+  }
+  if (lb) {
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.closest('[data-lb-close]')) closeLightbox();
+    });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
   }
 
   /* ---------- content ---------- */
@@ -159,13 +259,29 @@
 
     var aiImg = $('[data-ai-img]');
     if (aiImg && sections.ai && sections.ai.image) aiImg.src = sections.ai.image;
-    if (sections.motion) buildVideo(sections.motion.video);
+
+    var m = sections.motion || {};
+    state.videos = Array.isArray(m.videos) && m.videos.length ? m.videos : (m.video ? [m.video] : []);
+    watchReel();
 
     if (Array.isArray(data.work) && data.work.length) {
       state.work = data.work.filter(function (w) { return w && w.src; });
       buildStrip();
     }
     fitAll();
+  }
+
+  /* build the reel just before the section is reached */
+  function watchReel() {
+    var scene = $('.scene--motion');
+    if (!scene || state.reelBuilt) return;
+    if (!('IntersectionObserver' in window)) { buildReel(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { buildReel(); io.disconnect(); }
+      });
+    }, { rootMargin: '600px 0px' });
+    io.observe(scene);
   }
 
   /* ---------- mobile menu ---------- */
@@ -183,12 +299,18 @@
   }
 
   /* ---------- boot ---------- */
+  var yearEl = $('[data-year]');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', function () { fitAll(); frame(); });
+  addEventListener('resize', function () { fitAll(); measure(); if (!running) { running = true; requestAnimationFrame(loop); } });
 
   function ready() {
     fitAll();
-    frame();
+    measure();
+    scenes.forEach(function (s, i) { cur[i] = target[i]; s.style.setProperty('--p', target[i].toFixed(4)); });
+    document.body.classList.toggle('scrolled', window.scrollY > 24);
+    watchReel();
     fetch('/api/content', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d) hydrate(d); })
@@ -196,14 +318,4 @@
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', ready);
   else ready();
-
-  if (!reduce) {
-    // slow drift on the ghosts, so the page never feels static
-    var t0 = performance.now();
-    (function drift(t) {
-      var k = Math.min(1, (t - t0) / 1400);
-      document.documentElement.style.setProperty('--drift', k.toFixed(3));
-      requestAnimationFrame(drift);
-    })(t0);
-  }
 })();

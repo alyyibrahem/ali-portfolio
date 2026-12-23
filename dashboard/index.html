@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم — Ali Ibrahem</title>
-<meta name="theme-color" content="#EFE7D8">
+<meta name="theme-color" content="#040B11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Bodoni+Moda:wght@500&display=swap" rel="stylesheet">
@@ -95,17 +95,10 @@
 
     <!-- video -->
     <section class="pane" data-pane="video">
-      <h2>فيديو سيكشن MOTION</h2>
-      <p class="hint">حط لينك يوتيوب (Short أو عادي) أو ارفع ملف MP4 صغير (أقصى حجم ٢٤ ميجا).</p>
-      <label class="field">
-        <span>لينك يوتيوب</span>
-        <input type="url" id="videoUrl" placeholder="https://www.youtube.com/shorts/…" dir="ltr">
-      </label>
-      <label class="btn btn--ghost file block">
-        <span>أو ارفع فيديو MP4</span>
-        <input type="file" accept="video/mp4,video/webm" data-video-upload hidden>
-      </label>
-      <div class="video-prev" id="videoPrev"></div>
+      <h2>فيديوهات سيكشن MOTION</h2>
+      <p class="hint">كل فيديو بيظهر في كارت ٩:١٦ شغال تلقائي من غير صوت، ولما حد يدوس عليه بيكبر ويشتغل بالصوت. لينك يوتيوب (Short أو عادي) أو ملف MP4 (أقصى ٢٤ ميجا).</p>
+      <button class="btn btn--primary block" type="button" id="videoAdd">+ إضافة فيديو</button>
+      <div class="work-list" id="videoList"></div>
     </section>
 
     <!-- texts -->
