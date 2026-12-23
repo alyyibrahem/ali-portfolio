@@ -1,0 +1,41 @@
+{
+  "_note": "Add one line per sample. Videos: youtube id + poster path. Stills: image path + caption.",
+  "videos": [
+    {
+      "id": "dN80ZjVvArM",
+      "kicker": "Coffee film · أهوة",
+      "title": "Honey & Cloves",
+      "ar": "قهوة بالعسل والقرنفل",
+      "poster": "assets/img/work-1.jpg",
+      "alt": "Gold line-art cup with cloves on black, title in Arabic"
+    },
+    {
+      "id": "nv4V68gq-dk",
+      "kicker": "Coffee film · أهوة",
+      "title": "Light or Dark",
+      "ar": "الفاتح ولا الغامق؟",
+      "poster": "assets/img/work-2.jpg",
+      "alt": "Light versus dark roast, gold motion graphics on black"
+    },
+    {
+      "id": "eld27O_mQiM",
+      "kicker": "Coffee film · أهوة",
+      "title": "Bitter or Sour",
+      "ar": "مر ولا حامض؟",
+      "poster": "assets/img/work-3.jpg",
+      "alt": "Bitter versus sour extraction, gold motion graphics on black"
+    }
+  ],
+  "stills": [
+    {
+      "src": "assets/img/still-1.jpg",
+      "caption": "Salt in coffee · frame",
+      "alt": "Frame from the salt-in-coffee film"
+    },
+    {
+      "src": "assets/img/still-2.jpg",
+      "caption": "Green coffee · frame",
+      "alt": "Frame from the green coffee film"
+    }
+  ]
+}
