@@ -25,10 +25,74 @@
     });
   }
 
-  function upload(file) {
-    var fd = new FormData();
-    fd.append('file', file);
-    return api('/api/media', { method: 'POST', body: fd });
+  var CHUNK = 18 * 1024 * 1024;
+
+  function humanSize(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' ميجا';
+    if (n >= 1024) return Math.round(n / 1024) + ' كيلو';
+    return n + ' بايت';
+  }
+
+  function errMsg(err) {
+    var m = (err && err.message) || '';
+    if (m === 'too large') return 'الملف أكبر من المسموح';
+    if (m === 'unsupported type') return 'نوع الملف مش مدعوم — حوّله MP4 وجرب';
+    if (m === 'unauthorized') return 'الجلسة انتهت، سجّل دخول تاني';
+    if (m === 'empty file') return 'الملف فاضي';
+    if (/failed to fetch|network|load failed/i.test(m)) return 'الشبكة قطعت أثناء الرفع — جرّب تاني';
+    return m || 'حاول تاني';
+  }
+
+  /* Files under 18MB go in one request. Bigger videos are sliced into chunks
+     and posted one by one, because a single KV value cannot hold them. */
+  function upload(file, onPct) {
+    var report = typeof onPct === 'function' ? onPct : function () {};
+    var type = file.type || '';
+
+    if (file.size <= CHUNK) {
+      var fd = new FormData();
+      fd.append('file', file);
+      report(30);
+      return api('/api/media', { method: 'POST', body: fd }).then(function (d) {
+        report(100);
+        return d;
+      });
+    }
+
+    var total = Math.ceil(file.size / CHUNK);
+    var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var done = 0;
+    var chain = Promise.resolve();
+
+    function send(i, attempt) {
+      var blob = file.slice(i * CHUNK, Math.min(file.size, (i + 1) * CHUNK));
+      var q = '/api/media?chunk=1&id=' + id + '&i=' + i + '&n=' + total + '&cs=' + CHUNK +
+        '&size=' + file.size + '&type=' + encodeURIComponent(type) +
+        '&name=' + encodeURIComponent(file.name || '');
+      return api(q, {
+        method: 'POST',
+        body: blob,
+        headers: { 'content-type': 'application/octet-stream' },
+      }).catch(function (err) {
+        if (attempt > 0 && /failed to fetch|network|load failed/i.test((err && err.message) || '')) {
+          return send(i, attempt - 1);
+        }
+        throw err;
+      });
+    }
+
+    for (var i = 0; i < total; i++) {
+      (function (i) {
+        chain = chain.then(function () {
+          return send(i, 1).then(function (d) {
+            done++;
+            report(Math.round((done / total) * 100));
+            return d;
+          });
+        });
+      })(i);
+    }
+    return chain;
   }
 
   /* ---------- login ---------- */
@@ -212,15 +276,19 @@
 
       var up = document.createElement('label');
       up.className = 'btn btn--ghost file sm';
-      up.innerHTML = '<span>رفع MP4</span><input type="file" accept="video/mp4,video/webm" hidden>';
+      up.innerHTML = '<span>رفع فيديو من الجهاز</span><input type="file" accept="video/*" hidden>';
       up.querySelector('input').addEventListener('change', function (e) {
-        var f = e.target.files[0]; if (!f) return;
-        toast('بيرفع…');
-        upload(f).then(function (d) {
-          v.src = d.url;
-          renderVideos();
-          toast('اترفع ✓');
-        }).catch(function (err) { toast('الرفع فشل: ' + (err.message || ''), true); });
+        var f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        toast('بيرفع ' + humanSize(f.size) + '…');
+        upload(f, function (p) { if (p < 100) toast('بيرفع… ' + p + '%'); })
+          .then(function (d) {
+            v.src = d.url;
+            renderVideos();
+            toast('اترفع ✓ — اضغط حفظ التغييرات');
+          })
+          .catch(function (err) { toast('الرفع فشل: ' + errMsg(err), true); });
       });
 
       body.appendChild(t);
@@ -321,12 +389,12 @@
     input.addEventListener('change', function (e) {
       var f = e.target.files[0]; if (!f) return;
       var which = input.getAttribute('data-upload');
-      toast('بيرفع…');
-      upload(f).then(function (d) {
+      toast('بيرفع ' + humanSize(f.size) + '…');
+      upload(f, function (p) { if (p < 100) toast('بيرفع… ' + p + '%'); }).then(function (d) {
         content.profile[which] = d.url;
         renderProfile();
         toast('اترفعت ✓ — متنساش تضغط حفظ');
-      }).catch(function () { toast('الرفع فشل', true); });
+      }).catch(function (err) { toast('الرفع فشل: ' + errMsg(err), true); });
       input.value = '';
     });
   });
@@ -354,7 +422,7 @@
     chain.then(function () {
       renderWork();
       toast('اترفعت ✓ — متنساش تضغط حفظ');
-    }).catch(function () { toast('الرفع فشل', true); });
+    }).catch(function (err) { toast('الرفع فشل: ' + errMsg(err), true); });
     e.target.value = '';
   });
 
