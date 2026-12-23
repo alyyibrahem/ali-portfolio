@@ -4,7 +4,16 @@ export async function onRequestGet(context) {
   const raw = await context.env.PORTFOLIO.get(CONTENT_KEY);
   if (!raw) return json(DEFAULT_CONTENT);
   try {
-    return json(JSON.parse(raw));
+    const data = JSON.parse(raw);
+    const d = DEFAULT_CONTENT;
+    data.sections = data.sections || {};
+    Object.keys(d.sections).forEach((k) => {
+      data.sections[k] = Object.assign({}, d.sections[k], data.sections[k] || {});
+    });
+    if (!Array.isArray(data.sections.motion.videos)) {
+      data.sections.motion.videos = d.sections.motion.videos;
+    }
+    return json(data);
   } catch {
     return json(DEFAULT_CONTENT);
   }

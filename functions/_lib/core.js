@@ -112,7 +112,17 @@ export const DEFAULT_CONTENT = {
   sections: {
     work: { word: 'WORK', kicker: 'Selected work · 01', text: 'A few frames from the last year — posters, stills and short loops.' },
     ai: { word: 'AI', kicker: 'AI visuals · 02', text: 'Images and worlds built with AI, directed like a set.', image: 'assets/img/still-1.jpg' },
-    motion: { word: 'MOTION', kicker: 'Motion · 03', text: 'Sound, type and movement, cut into one loop.', video: 'https://www.youtube.com/shorts/dN80ZjVvArM' },
+    motion: {
+      word: 'MOTION',
+      kicker: 'Motion · 03',
+      text: 'Sound, type and movement, cut into one loop.',
+      video: 'https://www.youtube.com/shorts/dN80ZjVvArM',
+      videos: [
+        { src: 'https://www.youtube.com/shorts/dN80ZjVvArM', title: 'Reel 01' },
+        { src: 'https://www.youtube.com/shorts/nv4V68gq-dk', title: 'Reel 02' },
+        { src: 'https://www.youtube.com/shorts/eld27O_mQiM', title: 'Reel 03' },
+      ],
+    },
     contact: { word: 'CONTACT', kicker: 'Contact · 04', text: 'Open for commissions, collaborations and direction work.' },
   },
   work: [
