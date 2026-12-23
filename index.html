@@ -3,114 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ali Ibrahem | AI Art &amp; Visual Direction</title>
-<meta name="description" content="Ali Ibrahem, visual designer and motion director from Egypt. AI art, short-form films and graphic design.">
-<meta name="theme-color" content="#070707">
-<meta property="og:title" content="Ali Ibrahem | AI Art &amp; Visual Direction">
-<meta property="og:description" content="Visual design, motion and AI art from Egypt.">
+<title>Ali Ibrahem — AI Art &amp; Visual Direction</title>
+<meta name="description" content="Ali Ibrahem — AI art, motion and visual direction from Egypt.">
+<meta name="theme-color" content="#EFE7D8">
+<meta property="og:title" content="Ali Ibrahem — AI Art &amp; Visual Direction">
+<meta property="og:description" content="AI art, motion and visual direction from Egypt.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/img/work-1.jpg">
-<link rel="preload" href="assets/fonts/CormorantGaramond-300-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/IBMPlexSansArabic-300-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body id="top">
+<body data-theme="light">
 <div class="grain" aria-hidden="true"></div>
 
-<header class="bar">
-  <a class="mark" href="#top" aria-label="Ali Ibrahem, home">AI</a>
+<header class="top" id="top">
+  <a class="brand" href="#work"><span data-name>Ali Ibrahem</span></a>
   <nav class="nav" aria-label="Sections">
     <a href="#work">Work</a>
-    <a href="#about">About</a>
+    <a href="#ai">AI</a>
+    <a href="#motion">Motion</a>
     <a href="#contact">Contact</a>
   </nav>
+  <div class="icons">
+    <a data-instagram href="https://instagram.com/3liai_" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a data-youtube href="https://www.youtube.com/@qahewgy" target="_blank" rel="noopener" aria-label="YouTube">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.6l4.4 2.4-4.4 2.4z" fill="currentColor" stroke="none"/></svg>
+    </a>
+  </div>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-burger>
+    <span></span><span></span>
+  </button>
 </header>
 
+<div class="menu" id="menu" data-menu>
+  <nav aria-label="Sections">
+    <a href="#work"><i>01</i><span data-nav-word="work">Work</span></a>
+    <a href="#ai"><i>02</i><span data-nav-word="ai">AI</span></a>
+    <a href="#motion"><i>03</i><span data-nav-word="motion">Motion</span></a>
+    <a href="#contact"><i>04</i><span data-nav-word="contact">Contact</span></a>
+  </nav>
+</div>
+
 <main>
-  <section class="hero">
-    <div class="hero-cover is-empty" id="hero-cover" aria-hidden="true">
-      <span class="cover-label">Cover</span>
+  <!-- 01 WORK -->
+  <section class="scene scene--work" id="work" data-theme="light" style="--fit:27">
+    <div class="words" aria-hidden="true">
+      <span class="ghost ghost-a">WORK</span>
+      <span class="ghost ghost-b">WORK</span>
     </div>
-    <div class="hero-inner">
-      <div class="avatar is-empty" id="avatar"><span>AI</span></div>
-      <p class="eyebrow reveal">Portfolio · 2026</p>
-      <div class="rule reveal" aria-hidden="true"></div>
-      <h1 class="name reveal">Ali Ibrahem</h1>
-      <p class="tagline reveal">AI Art &amp; Visual Direction</p>
-      <p class="ar reveal" lang="ar" dir="rtl">إخراج بصري وموشن جرافيك</p>
-      <a class="cue reveal" href="#work"><span>Selected work</span><i aria-hidden="true"></i></a>
+    <h2 class="word" data-word>WORK<span class="dot">.</span></h2>
+
+    <figure class="float float--portrait" data-float>
+      <img data-work-img src="assets/img/work-1.jpg" alt="Selected work" width="405" height="720">
+      <span class="floor" aria-hidden="true"></span>
+    </figure>
+
+    <div class="corner corner--tl">
+      <span class="kicker" data-kicker>Selected work · 01</span>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <div class="corner corner--br">
+      <p class="note" data-text>Short films and visual identities, built frame by frame.</p>
+      <a class="more" href="#ai"><span>Next</span><i aria-hidden="true">→</i></a>
+    </div>
+    <div class="strip" data-strip aria-label="Work items"></div>
+  </section>
+
+  <!-- 02 AI -->
+  <section class="scene scene--ai" id="ai" data-theme="light" style="--fit:46">
+    <div class="words" aria-hidden="true">
+      <span class="ghost ghost-a">AI</span>
+      <span class="ghost ghost-b">AI</span>
+    </div>
+    <h2 class="word" data-word>AI<span class="dot">.</span></h2>
+
+    <figure class="float float--wide" data-float>
+      <img data-ai-img src="assets/img/still-1.jpg" alt="AI visuals" width="1280" height="720">
+      <span class="floor" aria-hidden="true"></span>
+    </figure>
+
+    <div class="corner corner--tl">
+      <span class="kicker" data-kicker>AI visuals · 02</span>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <div class="corner corner--br">
+      <p class="note" data-text>Images and worlds built with AI, directed like a set.</p>
+      <a class="more" href="#motion"><span>Next</span><i aria-hidden="true">→</i></a>
     </div>
   </section>
 
-  <section class="section" id="work">
-    <div class="head reveal">
-      <span class="num">01</span>
-      <h2 class="stitle">Work</h2>
-      <span class="line" aria-hidden="true"></span>
-      <span class="hint">Films · 9:16</span>
+  <!-- 03 MOTION -->
+  <section class="scene scene--motion" id="motion" data-theme="dark" style="--fit:18">
+    <div class="words" aria-hidden="true">
+      <span class="ghost ghost-a">MOTION</span>
+      <span class="ghost ghost-b">MOTION</span>
     </div>
-    <div class="rail" id="work-grid" aria-live="polite"></div>
+    <h2 class="word" data-word>MOTION<span class="dot">.</span></h2>
+
+    <figure class="float float--video" data-float>
+      <div class="frame" data-video-frame></div>
+      <span class="floor" aria-hidden="true"></span>
+    </figure>
+
+    <div class="corner corner--tl">
+      <span class="kicker" data-kicker>Motion · 03</span>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <div class="corner corner--br">
+      <p class="note" data-text>Sound, type and movement in one loop.</p>
+      <a class="more" href="#contact"><span>Next</span><i aria-hidden="true">→</i></a>
+    </div>
   </section>
 
-  <section class="section" id="stills">
-    <div class="head reveal">
-      <span class="num">02</span>
-      <h2 class="stitle">Stills</h2>
-      <span class="line" aria-hidden="true"></span>
-      <span class="hint">Frames from the films</span>
+  <!-- 04 CONTACT -->
+  <section class="scene scene--contact" id="contact" data-theme="dark" style="--fit:15">
+    <img class="scene-bg" data-cover alt="" aria-hidden="true">
+    <div class="words" aria-hidden="true">
+      <span class="ghost ghost-a">CONTACT</span>
+      <span class="ghost ghost-b">CONTACT</span>
     </div>
-    <div class="stills" id="still-grid"></div>
-  </section>
+    <h2 class="word word--serif" data-word>CONTACT<span class="dot">.</span></h2>
 
-  <section class="section about" id="about">
-    <div class="head reveal">
-      <span class="num">03</span>
-      <h2 class="stitle">About</h2>
-      <span class="line" aria-hidden="true"></span>
-    </div>
-    <div class="about-body">
-      <p class="lead reveal">I'm Ali, a visual designer from Egypt. I direct and design short films: script, art direction, animation and sound, all in one pair of hands.</p>
-      <div class="about-side">
-        <p class="reveal">Most of my work lives in two places: <a href="https://www.youtube.com/@qahewgy" target="_blank" rel="noopener">أهوة</a>, a coffee channel I write and animate, and <a href="https://instagram.com/3liai_" target="_blank" rel="noopener">@3liai_</a>, where I build visuals with AI. Black and gold, thin lines, nothing that looks like a template.</p>
-        <p class="ar-line reveal" lang="ar" dir="rtl">بصمّم وأخرج فيديوهات قصيرة، من الفكرة للصوت.</p>
-        <ul class="skills reveal">
-          <li>Motion design</li>
-          <li>Art direction</li>
-          <li>AI visuals</li>
-          <li>Graphic design</li>
-        </ul>
+    <div class="contact-card" data-float>
+      <img class="avatar" data-avatar src="assets/img/avatar.jpg" alt="Ali Ibrahem">
+      <p class="cname" data-cname>Ali Ibrahem</p>
+      <p class="crole" data-crole>AI Art &amp; Visual Direction</p>
+      <div class="clinks">
+        <a data-instagram href="https://instagram.com/3liai_" target="_blank" rel="noopener">Instagram <span>@3liai_</span></a>
+        <a data-youtube href="https://www.youtube.com/@qahewgy" target="_blank" rel="noopener">YouTube <span>أهوة</span></a>
+        <a data-mail hidden href="#">Email</a>
       </div>
+      <span class="floor" aria-hidden="true"></span>
     </div>
-  </section>
 
-  <section class="section contact" id="contact">
-    <div class="head reveal">
-      <span class="num">04</span>
-      <h2 class="stitle">Contact</h2>
-      <span class="line" aria-hidden="true"></span>
+    <div class="corner corner--tl">
+      <span class="kicker" data-kicker>Contact · 04</span>
+      <span class="rule" aria-hidden="true"></span>
     </div>
-    <div class="links reveal">
-      <a class="big-link" href="https://instagram.com/3liai_" target="_blank" rel="noopener">
-        <span class="platform">Instagram</span>
-        <span class="handle">@3liai_</span>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="big-link" href="https://www.youtube.com/@qahewgy" target="_blank" rel="noopener">
-        <span class="platform">YouTube</span>
-        <span class="handle">أهوة · @qahewgy</span>
-        <span class="arrow" aria-hidden="true">↗</span>
-      </a>
+    <div class="corner corner--br">
+      <p class="note" data-text>Open for commissions, collaborations and direction work.</p>
     </div>
   </section>
 </main>
 
-<footer class="foot">
-  <span>© 2026 Ali Ibrahem</span>
-  <span class="dot" aria-hidden="true">·</span>
-  <span>Egypt</span>
-</footer>
-
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/site.js" defer></script>
 </body>
 </html>

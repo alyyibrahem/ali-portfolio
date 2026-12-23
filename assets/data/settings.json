@@ -1,9 +1,0 @@
-{
-  "_note": "صور البروفايل. حط الصورة في assets/img/avatar.jpg والبـانر في assets/img/cover.jpg (نفس الأسماء دي) وهيظهرا لوحدهم. لو الصورة مش موجودة، الموقع بيعرض بلاسهولدر نضيف.",
-  "profile": {
-    "name": "Ali Ibrahem",
-    "initials": "AI",
-    "avatar": "assets/img/avatar.jpg",
-    "cover": "assets/img/cover.jpg"
-  }
-}
